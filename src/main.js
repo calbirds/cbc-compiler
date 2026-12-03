@@ -1,5 +1,7 @@
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import Papa from 'papaparse';
 import Plotly from 'plotly.js-dist-min';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
@@ -313,93 +315,31 @@ map.getPane('areasPane').style.zIndex = '350';
 map.createPane('pointsPane');
 map.getPane('pointsPane').style.zIndex = '450';
 
+const lightMap = maplibreGL({
+  style: 'https://tiles.openfreemap.org/styles/positron',
+  attributionControl: {
+    customAttribution: '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+  },
+});
+
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 22,
   maxNativeZoom: 19,
+  referrerPolicy: 'strict-origin',
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
 });
 
-const esriSatellite = L.tileLayer(
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  {
-    maxZoom: 22,
-    maxNativeZoom: 19,
-    attribution: 'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> <span class="attr-sources">&mdash; Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</span>',
-  }
-);
-
-const esriTopo = L.tileLayer(
-  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-  {
-    maxZoom: 22,
-    maxNativeZoom: 19,
-    attribution: 'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> <span class="attr-sources">&mdash; Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), &copy; OpenStreetMap contributors, and the GIS User Community</span>',
-  }
-);
-
-const tileErr = {
-  lastAt: 0,
-  burst: 0,
-  activeName: 'Esri Topo',
-};
-
-const noteActiveBaseLayer = (name) => {
-  tileErr.activeName = name;
-  tileErr.burst = 0;
-  tileErr.lastAt = 0;
-};
-
-const switchToOsmIfActive = () => {
-  if (tileErr.activeName === 'OpenStreetMap') return;
-  try {
-    if (map.hasLayer(esriTopo)) map.removeLayer(esriTopo);
-  } catch {
-  }
-  try {
-    if (map.hasLayer(esriSatellite)) map.removeLayer(esriSatellite);
-  } catch {
-  }
-  try {
-    osm.addTo(map);
-    noteActiveBaseLayer('OpenStreetMap');
-  } catch {
-  }
-};
-
-const attachTileErrorFallback = (layer, layerName) => {
-  if (!layer || !layer.on) return;
-  layer.on('tileerror', () => {
-    if (tileErr.activeName !== layerName) return;
-    const now = Date.now();
-    if (tileErr.lastAt && now - tileErr.lastAt < 8000) tileErr.burst += 1;
-    else tileErr.burst = 1;
-    tileErr.lastAt = now;
-    if (tileErr.burst >= 4) switchToOsmIfActive();
-  });
-};
-
-attachTileErrorFallback(esriTopo, 'Esri Topo');
-attachTileErrorFallback(esriSatellite, 'Esri Satellite');
-
-esriTopo.addTo(map);
-noteActiveBaseLayer('Esri Topo');
-
+lightMap.addTo(map);
 L.control
   .layers(
     {
-      'Esri Topo': esriTopo,
-      'Esri Satellite': esriSatellite,
-      OpenStreetMap: osm,
+      'Light map': lightMap,
+      'Street map': osm,
     },
     {},
     { position: 'topright', collapsed: false }
   )
   .addTo(map);
-
-map.on('baselayerchange', (e) => {
-  const name = e?.name || '';
-  if (name === 'Esri Topo' || name === 'Esri Satellite' || name === 'OpenStreetMap') noteActiveBaseLayer(name);
-});
 
 function escapeHtml(s) {
   return String(s)
