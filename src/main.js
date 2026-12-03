@@ -329,12 +329,19 @@ const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
 });
 
+const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 22,
+  maxNativeZoom: 19,
+  attribution: 'Powered by <a href="https://www.esri.com/" target="_blank" rel="noopener noreferrer">Esri</a> &mdash; Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+});
+
 lightMap.addTo(map);
 L.control
   .layers(
     {
       'Light map': lightMap,
       'Street map': osm,
+      Satellite: satellite,
     },
     {},
     { position: 'topright', collapsed: false }
