@@ -170,6 +170,10 @@ app.innerHTML = `
         </div>
 
           <div class="status" id="status" aria-label="Status"></div>
+          <div class="status-error hidden" id="statusError" role="alert">
+            <span id="statusErrorText"></span>
+            <button type="button" id="statusErrorClose" class="status-error-close" aria-label="Dismiss">Dismiss</button>
+          </div>
 
           <div class="resources" aria-label="Resources">
             <div class="section-title">Resources</div>
@@ -1173,6 +1177,16 @@ function assignAreasToRows(rows, headerMap) {
   }
 
   return matchedCount;
+}
+
+const statusErrorEl = document.getElementById('statusError');
+const statusErrorTextEl = document.getElementById('statusErrorText');
+document.getElementById('statusErrorClose')?.addEventListener('click', () => statusErrorEl?.classList.add('hidden'));
+
+function showError(message) {
+  if (!statusErrorEl || !statusErrorTextEl) return;
+  statusErrorTextEl.textContent = String(message ?? '');
+  statusErrorEl.classList.remove('hidden');
 }
 
 function setStatus(text) {
@@ -3650,7 +3664,7 @@ document.addEventListener('keydown', (e) => {
 function exportTripCsv() {
   const data = computeTripDataFromCurrentCsv();
   if (!data || data.error) {
-    alert(data?.error || 'No table data to export');
+    showError(data?.error || 'No table data to export');
     return;
   }
 
@@ -3752,7 +3766,7 @@ exportCsvEl?.addEventListener('click', () => {
     exportTripCsv();
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
   }
 });
 
@@ -3803,7 +3817,7 @@ matchAreasEl?.addEventListener('click', () => {
     plotLocationsFromCurrentCsv();
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
   }
 });
 
@@ -3917,7 +3931,7 @@ applyFilterEl?.addEventListener('click', () => {
     plotLocationsFromCurrentCsv();
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
   }
 });
 
@@ -3930,7 +3944,7 @@ cbcPresetEl?.addEventListener('change', () => {
     focusMapOnCountCircle();
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
   }
 });
 
@@ -3956,7 +3970,7 @@ countCircleSearchEl?.addEventListener('keydown', async (e) => {
     setStatus('');
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   }
 });
@@ -3972,7 +3986,7 @@ countCircleSearchResultsEl?.addEventListener('click', async (e) => {
     setStatus('');
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   }
 });
@@ -4005,7 +4019,7 @@ fileInputEl.addEventListener('change', async (e) => {
     await handleFile(file);
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   } finally {
 
@@ -4019,7 +4033,7 @@ areasFileInputEl?.addEventListener('change', async (e) => {
     await handleAreasFile(file);
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   } finally {
     e.target.value = '';
@@ -4052,7 +4066,7 @@ dropzoneEl.addEventListener('drop', async (e) => {
     await handleFile(file);
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   }
 });
@@ -4065,13 +4079,13 @@ areasDropzoneEl?.addEventListener('drop', async (e) => {
     await handleAreasFile(file);
   } catch (err) {
     console.error(err);
-    alert(err.message || String(err));
+    showError(err.message || String(err));
     setStatus('');
   }
 });
 
 initWorkbench().catch((err) => {
   console.error(err);
-  alert(err.message || String(err));
+  showError(err.message || String(err));
   setStatus('');
 });

@@ -1074,6 +1074,30 @@ body {
   white-space: pre-wrap;
 }
 
+.status-error {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid #c0392b;
+  border-radius: 6px;
+  background: #fdecea;
+  color: #7b1e14;
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.status-error-close {
+  flex: none;
+  border: 1px solid #c0392b;
+  border-radius: 4px;
+  background: #fff;
+  color: #7b1e14;
+  font-size: 11px;
+  cursor: pointer;
+}
+
 .status-row {
   display: grid;
   grid-template-columns: clamp(5.5rem, 10vw, 8.2rem) 1fr;
