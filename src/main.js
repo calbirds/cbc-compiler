@@ -519,7 +519,7 @@ async function applyAreasGeojson(geojson, { sourceLabel = '' } = {}) {
     onEachFeature: (feature, layer) => {
       const key = getAreaKeyFromFeature(feature);
       if (key) {
-        layer.bindTooltip(key, {
+        layer.bindTooltip(escapeHtml(key), {
           sticky: true,
           direction: 'top',
           opacity: 0.9,
@@ -2511,7 +2511,8 @@ function exportReviewDecisions() {
   if (!reviewData) return;
   const decisions = loadReviewDecisions();
   const esc = (v) => {
-    const s = v === null || v === undefined ? '' : String(v);
+    let s = v === null || v === undefined ? '' : String(v);
+    if (/^[=+@\t\r]/.test(s) || /^-(?![\d.]+$)/.test(s)) s = `'${s}`;
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const lines = [['group', 'rows', 'year', 'kind', 'steve', 'cbc', 'decision', 'value', 'note'].join(',')];
@@ -3395,7 +3396,7 @@ function plotLocationsFromCurrentCsv(options = {}) {
         : `<div>(No Submission IDs for this hotspot in the current filter.)</div>`) +
       `</div>`;
 
-    const tooltipText = `${loc.name || label}${lists.length ? ` — ${lists.length} checklist${lists.length === 1 ? '' : 's'}` : ''}`;
+    const tooltipText = escapeHtml(`${loc.name || label}${lists.length ? ` — ${lists.length} checklist${lists.length === 1 ? '' : 's'}` : ''}`);
 
     const marker = L.circleMarker([loc.lat, loc.lon], {
       pane: 'pointsPane',
@@ -3679,6 +3680,7 @@ function exportTripCsv() {
   });
 
   const csv = Papa.unparse(rows, {
+    escapeFormulae: true,
     columns: ['Species', 'Original Count', 'Adjusted Count', 'Edits'],
   });
 
